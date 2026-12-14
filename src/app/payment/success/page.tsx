@@ -1,6 +1,6 @@
 'use client';
 
-import {CheckCircle} from "lucide-react"
+import {CheckCircle, Clock} from "lucide-react"
 import {Card, CardContent} from "@/components/ui/card"
 import {Button} from "@/components/ui/button"
 import Link from "next/link";
@@ -23,39 +23,48 @@ export default function PaymentSuccessPage() {
 function PaymentSuccessContent() {
     const searchParams = useSearchParams();
     const txnId = searchParams.get("TXNID");
-    const [loading, setLoading] = useState(false);
+    // eSewa payments are confirmed by the API before it redirects here. ConnectIPS
+    // ones (TXNID) are not, so never claim success until the API says so.
+    const [state, setState] = useState<"verifying" | "confirmed" | "pending">(txnId ? "verifying" : "confirmed");
 
     useEffect(() => {
-        if (txnId) {
-            setLoading(true);
-            subscriptionService.transactionStatus(txnId)
-                .then((res) => {
-                })
-                .catch((err) => {
-                    console.error("Error confirming transaction", err);
-                })
-                .finally(() => setLoading(false));
-        }
+        if (!txnId) return;
+
+        setState("verifying");
+        subscriptionService.transactionStatus(txnId)
+            .then((res) => setState(res?.data?.status === "SUCCESS" ? "confirmed" : "pending"))
+            .catch((err) => {
+                console.error("Error confirming transaction", err);
+                setState("pending");
+            });
     }, [txnId]);
+
+    const confirmed = state === "confirmed";
 
     return (
         <div className="h-screen bg-gradient-to-br from-orange-50 to-blue-50 flex items-center justify-center p-4">
             <Card className="w-full max-w-md mx-auto shadow-xl rounded-2xl">
                 <CardContent className="p-8 text-center space-y-6">
                     <div className="flex justify-center">
-                        <div className="relative">
-                            <CheckCircle
-                                className="w-16 h-16 text-green-500 animate-bounce"
-                                aria-hidden="true"
-                            />
-                            <div className="absolute inset-0 w-16 h-16 bg-green-500/20 rounded-full animate-ping"/>
-                        </div>
+                        {confirmed ? (
+                            <div className="relative">
+                                <CheckCircle
+                                    className="w-16 h-16 text-green-500 animate-bounce"
+                                    aria-hidden="true"
+                                />
+                                <div className="absolute inset-0 w-16 h-16 bg-green-500/20 rounded-full animate-ping"/>
+                            </div>
+                        ) : (
+                            <Clock className="w-16 h-16 text-orange-500" aria-hidden="true"/>
+                        )}
                     </div>
 
                     <div className="space-y-2">
-                        <h1 className="text-3xl font-bold text-gray-900">Thank You!</h1>
+                        <h1 className="text-3xl font-bold text-gray-900">{confirmed ? "Thank You!" : "Confirming Payment"}</h1>
                         <p className="text-gray-600">
-                            {loading ? "Verifying your payment…" : "Your payment has been processed."}
+                            {state === "verifying" && "Verifying your payment…"}
+                            {confirmed && "Your payment is confirmed and your subscription is active."}
+                            {state === "pending" && `We could not confirm your payment yet. If you were charged, please don't pay again: we keep checking and will activate your subscription automatically. Transaction ID: ${txnId}`}
                         </p>
                     </div>
 
