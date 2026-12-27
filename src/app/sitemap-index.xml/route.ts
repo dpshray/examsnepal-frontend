@@ -41,7 +41,6 @@ export async function GET() {
     const chunks = await getShardCount();
     const shardUrls = [
         `${SITE_URL}/sitemap/0.xml`,
-        `${SITE_URL}/sitemap-notices.xml`,
         ...Array.from({ length: chunks }, (_, i) => `${SITE_URL}/sitemap/${i + 1}.xml`),
     ];
 
