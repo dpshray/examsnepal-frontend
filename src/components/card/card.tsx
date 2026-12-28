@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import {
   ArrowUp,
+  BadgeCheck,
   CircleChevronDown,
   Eye,
   MessageSquare,
@@ -542,7 +543,8 @@ interface RepliesCardProps {
   name: string;
   question: string;
   replies: number;
-  studentId: number;
+  studentId?: number;
+  isAdminPost?: boolean;
   onDeleteAction: (id: number) => void;
   onEditAction: (id: number, question: string) => void;
   replyId: number;
@@ -564,6 +566,7 @@ export function RepliesCard({
   viewCount,
   isSolved,
   onBlockAction,
+  isAdminPost,
 }: RepliesCardProps) {
   const [loggedInId, setLoggedInId] = useState<number | null>(null);
 
@@ -579,6 +582,7 @@ export function RepliesCard({
 
   const { mutate: blockUser } = useBlockUser();
   const handleBlockUser = () => {
+    if (!studentId) return;
     blockUser(studentId, {
       onSuccess: () => onBlockAction?.(),
     });
@@ -605,12 +609,18 @@ export function RepliesCard({
         {/* Header Section */}
         <div className="flex justify-between items-center gap-2">
           <div className="w-full flex items-center justify-between">
-            <h3 className="text-lg font-semibold font-poppins text-black break-words line-clamp-3">
-              {name}
+            <h3 className="flex items-center gap-1.5 text-lg font-semibold font-poppins text-black wrap-break-word">
+              {isAdminPost ? "ExamsNepal" : name}
+              {isAdminPost && (
+                <BadgeCheck
+                  className="h-5 w-5 text-green-600"
+                  aria-label="Official"
+                />
+              )}
             </h3>
             <span>{createdAt}</span>
           </div>
-          {isOwner && (
+          {!isAdminPost && isOwner && (
             <div className="flex">
               <EditModal
                 id={replyId}
@@ -620,7 +630,7 @@ export function RepliesCard({
               <DeleteModal onConfirm={() => onDeleteAction(replyId)} />
             </div>
           )}
-          {!isOwner && (
+          {!isAdminPost && isOwner && (
             <div className="flex">
               <ReportModal forumQuestionId={replyId} />
               <DeleteModal
