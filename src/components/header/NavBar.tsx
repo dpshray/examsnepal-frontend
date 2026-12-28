@@ -50,7 +50,6 @@ const NAV_ITEMS_BEFORE_EXAMS = [
 
 const NAV_ITEMS_AFTER_EXAMS = [
   { label: "Find MCQs", link: "/find-mcq" },
-  { label: "Notices", link: "/notices" },
   { label: "Classes", link: "/institutes" },
   { label: "Contact Us", link: "/contact-us" },
 ];
@@ -84,7 +83,6 @@ interface NavBarProps {
 
 export default function NavBar({ examCategories = [] }: NavBarProps) {
   const { isAuthenticated } = useAuth();
-  console.log("user");
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

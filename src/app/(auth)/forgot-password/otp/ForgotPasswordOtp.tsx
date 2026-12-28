@@ -35,27 +35,20 @@ export default function VerifyForgotPasswordOtpClient() {
 
     setLoading(true);
 
-    try {
-      const response = await authService.verifyForgotPasswordOtp({
-        token: otp,
-      });
-      if (response) {
-        toast.success("OTP verified. Redirecting...");
-        router.push(
-          `/forgot-password/reset?email=${encodeURIComponent(email)}&token=${otp}`,
-        );
-      } else {
-        throw new Error(response?.message || "Invalid OTP");
-      }
-    } catch (error: any) {
-      console.error("Error verifying OTP:", error);
-      toast.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "OTP verification failed",
-      );
-    } finally {
-      setLoading(false);
+        try {
+            const response = await authService.verifyForgotPasswordOtp({token: otp})
+            if (response) {
+                toast.success("OTP verified. Redirecting...")
+                router.push(`/forgot-password/reset?email=${encodeURIComponent(email)}&token=${otp}`)
+            } else {
+                throw new Error(response?.message || "Invalid OTP")
+            }
+        } catch (error: any) {
+            console.error("Error verifying OTP:", error)
+            toast.error(error?.response?.data?.message || error?.message || "OTP verification failed")
+        } finally {
+            setLoading(false)
+        }
     }
   };
 

@@ -58,11 +58,25 @@ const nextConfig: NextConfig = {
             // Old category hubs: loksewa/entrance guides scattered across
             // several new categories, so there's no single correct
             // destination - send visitors to the full directory instead.
-            // The old placeholder notices page became the Loksewa tab of /notices.
-            { source: '/lok-sewa-notices', destination: '/notices/loksewa', permanent: true },
             { source: '/exams/loksewa', destination: '/exams', permanent: true },
             { source: '/exams/entrance', destination: '/exams', permanent: true },
         ]
+    },
+
+    // Logged-in / transactional routes. robots.txt already disallows these, but
+    // that only stops crawling - a disallowed URL linked from elsewhere can
+    // still be indexed. Their layouts are "use client" so they can't export
+    // `metadata.robots`; a response header covers them instead.
+    async headers() {
+        const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+        return [
+            '/student/:path*',
+            '/exam/:path*',
+            '/payment/:path*',
+            '/login',
+            '/register',
+            '/forgot-password/:path*',
+        ].map((source) => ({ source, headers: noindex }));
     },
 
     async rewrites() {
@@ -102,45 +116,16 @@ const nextConfig: NextConfig = {
                 port: '',
                 pathname: '/**',
             },
-            {
-                protocol: 'https',
-                hostname: 'images.unsplash.com',
-                port: '',
-                pathname: '/**',
-            },
-            {
-                protocol: "https",
-                hostname: "flowbite.com",
-                pathname: "/**",
-            },
-            {
-                protocol: "https",
-                hostname: "flowbite.s3.amazonaws.com",
-                pathname: "/**",
-            },
-            {
-                protocol: "https",
-                hostname: "cdn.dummyjson.com",
-                pathname: "/**",
-            },
-            {
-                protocol: 'http',
-                hostname: 'localhost',
-                port: '8000',
-                pathname: '/**',
-            },
-            {
-                protocol: 'http',
-                hostname: '192.168.100.18',
-                port: '8000',
-                pathname: '/**',
-            },
-            {
-                protocol: 'http',
-                hostname: '192.168.1.68',
-                port: '8001',
-                pathname: '/**',
-            },
+            // Every allowed host can be pushed through Vercel's paid image optimizer
+            // by anyone, so only hosts the site really serves images from are listed
+            // (unsplash, flowbite and dummyjson template hosts were unused).
+            ...(isDev
+                ? [
+                    { protocol: 'http' as const, hostname: 'localhost', port: '8000', pathname: '/**' },
+                    { protocol: 'http' as const, hostname: '192.168.100.18', port: '8000', pathname: '/**' },
+                    { protocol: 'http' as const, hostname: '192.168.1.68', port: '8001', pathname: '/**' },
+                ]
+                : []),
         ]
     },
 };

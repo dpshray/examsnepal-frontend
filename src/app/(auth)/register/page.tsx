@@ -30,16 +30,17 @@ export default function RegistrationForm() {
     resolver: yupResolver(registrationSchema),
   });
 
-  const handleRegistration = async (data: any) => {
-    try {
-      const response = await authService.studentRegister(data);
-      if (response) {
-        toast.success(response.message || "Registration successful");
-        localStorage.setItem("_at", response.access_token || "");
-        router.push("/login");
-      }
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Registration failed");
+    const handleRegistration = async (data: any) => {
+        try {
+            const response = await authService.studentRegister(data)
+            if (response) {
+                toast.success(response.message || "Registration successful")
+                localStorage.setItem("_at", response.access_token || "")
+                router.push("/login")
+            }
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Registration failed")
+        }
     }
   };
 
