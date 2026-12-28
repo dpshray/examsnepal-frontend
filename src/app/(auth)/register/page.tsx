@@ -30,17 +30,16 @@ export default function RegistrationForm() {
     resolver: yupResolver(registrationSchema),
   });
 
-    const handleRegistration = async (data: any) => {
-        try {
-            const response = await authService.studentRegister(data)
-            if (response) {
-                toast.success(response.message || "Registration successful")
-                localStorage.setItem("_at", response.access_token || "")
-                router.push("/login")
-            }
-        } catch (error: any) {
-            toast.error(error?.response?.data?.message || "Registration failed")
-        }
+  const handleRegistration = async (data: any) => {
+    try {
+      const response = await authService.studentRegister(data);
+      if (response) {
+        toast.success(response.message || "Registration successful");
+        localStorage.setItem("_at", response.access_token || "");
+        router.push("/login");
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Registration failed");
     }
   };
 
@@ -66,7 +65,7 @@ export default function RegistrationForm() {
       aria-labelledby="registration-heading"
       className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8"
     >
-      <div className="w-full max-w-6xl bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col md:flex-row min-h-[650px]">
+      <div className="w-full max-w-6xl bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col md:flex-row min-h-162.5">
         <div className="w-full md:w-1/2 p-8 sm:p-12 lg:p-16 flex flex-col justify-center">
           <nav className="mb-6">
             <Link href="/" passHref>
