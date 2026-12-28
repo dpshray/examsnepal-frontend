@@ -133,7 +133,10 @@ interface HomeClientProps {
   stats?: SiteStats | null;
 }
 
-export default function HomeClient({ examCategories = [], stats = null }: HomeClientProps) {
+export default function HomeClient({
+  examCategories = [],
+  stats = null,
+}: HomeClientProps) {
   const [subscription, setSubscription] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [promoLoadingId, setPromoLoadingId] = useState<number | null>(null);
@@ -205,16 +208,17 @@ export default function HomeClient({ examCategories = [], stats = null }: HomeCl
               ragged, hard-to-scan block - this reads like a normal lead
               paragraph instead. */}
           <p className="text-left text-base leading-relaxed text-green-50 sm:text-lg">
-            ExamsNepal is an online exam-preparation platform built for Nepal&rsquo;s
-            exam landscape: Loksewa (Nepal Public Service Commission) positions
-            from Kharidar to Section Officer, license exams like NMC, NEC, and
-            the Nepal Bar Council, and entrance exams for IOE, CEE MBBS/BDS,
-            nursing, management, and law programs &mdash; organized by field,
-            from Medical and Engineering to Agriculture and Law. Every exam
-            page comes with a syllabus breakdown, eligibility criteria, and free
-            mock tests modeled on the real exam pattern, so you can practice
-            questions the way they&rsquo;ll actually appear and track your rank
-            in real time against other candidates preparing for the same post.
+            ExamsNepal is an online exam-preparation platform built for
+            Nepal&rsquo;s exam landscape: Loksewa (Nepal Public Service
+            Commission) positions from Kharidar to Section Officer, license
+            exams like NMC, NEC, and the Nepal Bar Council, and entrance exams
+            for IOE, CEE MBBS/BDS, nursing, management, and law programs &mdash;
+            organized by field, from Medical and Engineering to Agriculture and
+            Law. Every exam page comes with a syllabus breakdown, eligibility
+            criteria, and free mock tests modeled on the real exam pattern, so
+            you can practice questions the way they&rsquo;ll actually appear and
+            track your rank in real time against other candidates preparing for
+            the same post.
           </p>
 
           {examCategories.length > 0 && (
@@ -228,7 +232,12 @@ export default function HomeClient({ examCategories = [], stats = null }: HomeCl
                     href={`/exams/${category.slug}`}
                     className="flex flex-col items-center gap-2 rounded-xl border border-transparent bg-white p-5 text-center shadow-sm transition hover:border-white/60 hover:shadow-md sm:p-6"
                   >
-                    {Icon && <Icon className="w-7 h-7 text-green-600 sm:w-8 sm:h-8" aria-hidden="true" />}
+                    {Icon && (
+                      <Icon
+                        className="w-7 h-7 text-green-600 sm:w-8 sm:h-8"
+                        aria-hidden="true"
+                      />
+                    )}
                     <span className="text-base font-semibold text-gray-900 sm:text-lg">
                       {meta?.label ?? category.name}
                     </span>

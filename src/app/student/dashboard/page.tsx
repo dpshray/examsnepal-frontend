@@ -49,10 +49,8 @@ interface DoubtData {
   id: number;
   question: string;
   view_count: number;
-  student_profile: {
-    id: number;
-    name: string;
-  };
+  created_by_admin: boolean;
+  student_profile: { id: number; name: string } | null;
   answers: Answer[];
   answers_count: number;
   created_at: string;
@@ -584,13 +582,14 @@ export default function StudentDashboard() {
                       transition={{ delay: index * 0.05 }}
                     >
                       <RepliesCard
-                        name={question?.student_profile?.name}
+                        name={question.student_profile?.name ?? ""}
                         question={question?.question}
                         viewCount={question?.view_count}
                         createdAt={formatDate(question?.created_at)}
                         replies={question?.answers_count}
                         replyId={question?.id}
-                        studentId={question?.student_profile?.id}
+                        studentId={question.student_profile?.id}
+                        isAdminPost={question.created_by_admin}
                         onDeleteAction={handleDeleteAction}
                         onEditAction={handleEditAction}
                         isSolved={question?.is_solved}
