@@ -118,6 +118,21 @@ class ForumService extends HttpService {
     return response?.data;
   };
 
+  deleteMcqOption = async (id: number) => {
+    try {
+      const response = await this.deleteRequest({
+        url: `/student/deletemcq/${id}`,
+        config: {
+          auth: true,
+        },
+      });
+      return response?.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  //block
   getBlockedUsers = async () => {
     const response = await this.getRequest({
       url: "/user/blocked",
