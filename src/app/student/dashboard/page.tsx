@@ -15,7 +15,6 @@ import {
 import { QuestionSchema } from "@/schema/authSchema";
 import forumService from "@/services/ForumService";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import RepliesCardSkeleton, {
@@ -33,6 +32,11 @@ import CustomPagination from "@/components/Pagination";
 import { toast } from "sonner";
 import Link from "next/link";
 import { MOCK_TEST_ROUTE } from "@/config/app-constant";
+import AskQuestion, {
+  QuestionPayload,
+} from "@/components/dashboard/AskQuestion";
+import { ForumMcqOption } from "@/components/dashboard/McqPoll";
+import { EditQuestionPayload } from "@/components/modal/EditModal";
 
 interface Answer {
   id: number;
@@ -55,6 +59,8 @@ interface DoubtData {
   answers_count: number;
   created_at: string;
   is_solved: boolean;
+  mcqs: ForumMcqOption[];
+  user_mcq_id?: number | null;
 }
 
 interface ErrorState {
@@ -67,8 +73,6 @@ type Subject = {
   id: number;
   name: string;
 };
-
-const ITEMS_PER_PAGE = 10;
 
 export default function StudentDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -131,20 +135,19 @@ export default function StudentDashboard() {
     }
   };
 
-  const handleQuestionSubmit = async (data: any) => {
+  const handleQuestionSubmit = async (data: QuestionPayload) => {
     setSubmitting(true);
     clearError();
-
     try {
       const response = await forumService.addForumQuestion(data);
-      if (response) {
-        toast.success(response?.message || "Question submitted successfully");
-        reset();
-        await handleAllQuestions(1);
-        setCurrentPage(1);
-      }
+      if (!response) return false;
+      toast.success(response.message || "Question submitted successfully");
+      setCurrentPage(1);
+      await handleAllQuestions(1);
+      return true;
     } catch (error: any) {
       handleError(error, "submit");
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -156,21 +159,18 @@ export default function StudentDashboard() {
     return true;
   });
 
-  const handleAllQuestions = useCallback(async (page = 1) => {
+  const handleAllQuestions = useCallback(async (page = 1, silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       clearError();
-
       const response = await forumService.getAllForumQuestions(page);
-      const questionsData = response?.data?.data || [];
-
-      setQuestions(questionsData);
-      setTotalPages(Math.ceil(response?.data?.total / ITEMS_PER_PAGE));
+      setQuestions(response?.data?.data || []);
+      setTotalPages(response?.data?.last_page ?? 1);
     } catch (error: any) {
       handleError(error, "fetch");
-      setQuestions([]);
+      if (!silent) setQuestions([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -187,16 +187,16 @@ export default function StudentDashboard() {
     }
   };
 
-  const handleEditAction = async (id: number, updatedQuestion: string) => {
+  const handleEditAction = async (id: number, payload: EditQuestionPayload) => {
     try {
       clearError();
-      const response = await forumService.editOwnForumQuestion(id, {
-        question: updatedQuestion,
-      });
+      const response = await forumService.editOwnForumQuestion(id, payload);
       toast.success(response?.message || "Question updated successfully");
-      await handleAllQuestions(currentPage);
+      await handleAllQuestions(currentPage, true);
+      return true;
     } catch (error: any) {
       handleError(error, "edit");
+      return false;
     }
   };
 
@@ -256,8 +256,6 @@ export default function StudentDashboard() {
     };
     fetchSubjects();
   }, []);
-
-  const { completedMockQuizzes } = useMockCompletedQuizzes();
 
   const [pinnedQuestions, setPinnedQuestions] = useState<
     { id: number; text: string }[]
@@ -437,71 +435,34 @@ export default function StudentDashboard() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-4 bg-gray-100 p-4 sm:p-6 rounded-xl shadow-sm"
+            className="space-y-3"
           >
-            <h3 className="text-lg sm:text-xl font-semibold font-poppins text-black">
-              Got a question? Drop it here!
-            </h3>
-
             <AnimatePresence>
               {errorState.hasError && errorState.type === "submit" && (
                 <ErrorAlert />
               )}
             </AnimatePresence>
 
-            <form
-              onSubmit={handleSubmit(handleQuestionSubmit)}
-              className="space-y-4"
-            >
-              <div>
-                <Textarea
-                  disabled={submitting}
-                  placeholder="Type your question here..."
-                  {...register("question")}
-                  className="w-full h-20 sm:h-24 border bg-white border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-sm sm:text-base"
-                />
-                {errors.question && (
-                  <p className="text-red-600 text-xs sm:text-sm mt-1">
-                    {errors.question.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-col sm:flex-row justify-end gap-2">
-                <Button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-poppins font-semibold text-sm sm:text-base px-4 py-2"
-                >
-                  {submitting ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                      Posting...
-                    </>
-                  ) : (
-                    "Post"
-                  )}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white hover:text-white font-poppins font-semibold text-sm sm:text-base px-4 py-2"
-                  onClick={() => router.push("/student/pins?tab=my")}
-                >
-                  My Pins
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="destructive"
-                  className="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-poppins font-semibold text-sm sm:text-base px-4 py-2"
-                  onClick={() => router.push("/student/pins?tab=all")}
-                >
-                  All Pins
-                </Button>
-              </div>
-            </form>
+            <AskQuestion
+              submitting={submitting}
+              onSubmit={handleQuestionSubmit}
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="green"
+                size="sm"
+                onClick={() => router.push("/student/pins?tab=my")}
+              >
+                My Pins
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => router.push("/student/pins?tab=all")}
+              >
+                All Pins
+              </Button>
+            </div>
           </motion.div>
 
           <div className="space-y-4">
@@ -594,6 +555,10 @@ export default function StudentDashboard() {
                         onEditAction={handleEditAction}
                         isSolved={question?.is_solved}
                         onBlockAction={() => handleAllQuestions(currentPage)}
+                        mcqs={question.mcqs}
+                        onMcqAnswered={() =>
+                          handleAllQuestions(currentPage, true)
+                        }
                       />
                     </motion.div>
                   ))}

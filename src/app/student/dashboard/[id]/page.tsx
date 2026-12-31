@@ -18,7 +18,6 @@ export default function ReplyPage({
   params: Promise<{ id: number }>;
 }) {
   const { id } = use(params);
-  const { register, handleSubmit } = useForm();
   const [answers, setAnswers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [loggedInId, setLoggedInId] = useState<number | null>(null);
@@ -29,6 +28,13 @@ export default function ReplyPage({
       setLoggedInId(Number(storedId));
     }
   }, []);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<{ reply: string }>();
 
   const fetchReply = useCallback(async (id: number) => {
     try {
@@ -47,18 +53,20 @@ export default function ReplyPage({
     if (id) fetchReply(id);
   }, [id, fetchReply]);
 
-  const handleAddReply = async (data: any) => {
+  const handleAddReply = async (data: { reply: string }) => {
     try {
-      const payload = {
+      const response = await forumService.addReply({
         question_id: id,
-        answer: data.reply,
-      };
-      const response = await forumService.addReply(payload);
+        answer: data.reply.trim(),
+      });
       if (response) {
-        toast.success(response?.message || "Reply submitted successfully");
+        toast.success(response.message || "Reply submitted successfully");
+        reset();
         fetchReply(id);
       }
-    } catch (error) {}
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to submit reply");
+    }
   };
 
   const { mutate: deleteReply } = useDeleteForumReply();
@@ -92,16 +100,19 @@ export default function ReplyPage({
             Reply
           </Label>
           <Textarea
-            id={"reply"}
-            placeholder={"Add your reply here"}
+            id="reply"
+            placeholder="Add your reply here"
             rows={4}
-            {...register("reply")}
-            className={
-              "focus-visible:ring-0 text-black/90 text-base font-poppins"
-            }
+            {...register("reply", {
+              validate: (value) => !!value.trim() || "Reply is required",
+            })}
+            className="focus-visible:ring-0 text-black/90 text-base font-poppins"
           />
-          <Button className={"primary-btn"} type={"submit"}>
-            Submit
+          {errors.reply && (
+            <p className="text-sm text-red-500">{errors.reply.message}</p>
+          )}
+          <Button className="primary-btn" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Submitting..." : "Submit"}
           </Button>
         </div>
       </form>

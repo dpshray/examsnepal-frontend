@@ -17,7 +17,7 @@ import { section } from "framer-motion/m";
 import { useEffect, useState, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DeleteModal } from "@/components/modal/DeleteModal";
-import EditModal from "@/components/modal/EditModal";
+import EditModal, { EditQuestionPayload } from "@/components/modal/EditModal";
 import { useRouter } from "next/navigation";
 import { Input } from "../ui/input";
 import subscriptionService from "@/services/SubscriptionService";
@@ -40,6 +40,7 @@ import { redirectToEsewa } from "@/lib/redirectToEsewa";
 import { redirectToConnectIPS } from "@/lib/connectIps";
 import ReportModal from "../modal/ReportModal";
 import { useBlockUser } from "@/hooks/use-forum";
+import McqPoll, { ForumMcqOption } from "../dashboard/McqPoll";
 
 export const FeaturedCard = ({
   imageSrc,
@@ -546,12 +547,17 @@ interface RepliesCardProps {
   studentId?: number;
   isAdminPost?: boolean;
   onDeleteAction: (id: number) => void;
-  onEditAction: (id: number, question: string) => void;
+  onEditAction: (
+    id: number,
+    payload: EditQuestionPayload,
+  ) => Promise<boolean | void> | void;
   replyId: number;
   isSolved?: boolean;
   createdAt: string;
   viewCount: number;
   onBlockAction?: () => void;
+  mcqs?: ForumMcqOption[];
+  onMcqAnswered: () => Promise<void> | void;
 }
 
 export function RepliesCard({
@@ -567,6 +573,8 @@ export function RepliesCard({
   isSolved,
   onBlockAction,
   isAdminPost,
+  mcqs,
+  onMcqAnswered,
 }: RepliesCardProps) {
   const [loggedInId, setLoggedInId] = useState<number | null>(null);
 
@@ -625,12 +633,14 @@ export function RepliesCard({
               <EditModal
                 id={replyId}
                 question={question}
+                mcqs={mcqs}
                 onEditAction={onEditAction}
+                onOptionDeleted={onMcqAnswered}
               />
               <DeleteModal onConfirm={() => onDeleteAction(replyId)} />
             </div>
           )}
-          {!isAdminPost && isOwner && (
+          {!isAdminPost && loggedInId !== null && !isOwner && (
             <div className="flex">
               <ReportModal forumQuestionId={replyId} />
               <DeleteModal
@@ -652,6 +662,14 @@ export function RepliesCard({
         <p className="text-base text-gray-700 font-poppins leading-snug whitespace-pre-wrap">
           {question}
         </p>
+
+        {mcqs && mcqs.length > 0 && (
+          <McqPoll
+            questionId={replyId}
+            mcqs={mcqs}
+            onAnswered={onMcqAnswered}
+          />
+        )}
 
         {/* Reply Button */}
         <div className="flex justify-start items-center">

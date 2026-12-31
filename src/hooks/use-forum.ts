@@ -63,6 +63,38 @@ export function useDeleteForumReply() {
   });
 }
 
+export function useAnswerMcq() {
+  return useMutation({
+    mutationFn: (payload: { question_id: number; mcq_id: number }) =>
+      forumService.addReply(payload),
+    onSuccess: (data) => {
+      toast.success(data?.message || "Answer submitted successfully");
+    },
+    onError: (error: any) => {
+      const errors = error?.data?.errors;
+      const message =
+        errors && typeof errors === "object"
+          ? (Object.values(errors)[0] as string[])?.[0]
+          : errors || error?.data?.message || error?.message;
+      toast.error(message || "Failed to submit answer");
+    },
+  });
+}
+
+export function useDeleteMcqOption() {
+  return useMutation({
+    mutationFn: (id: number) => forumService.deleteMcqOption(id),
+    onSuccess: (data) => {
+      toast.success(data?.message || "Option deleted successfully");
+    },
+    onError: (error: any) => {
+      toast.error(
+        error?.data?.message || error?.message || "Failed to delete option",
+      );
+    },
+  });
+}
+
 //block
 export const useGetBlockedUsers = () => {
   return useQuery({
