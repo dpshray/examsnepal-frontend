@@ -15,7 +15,6 @@ import {
 import { QuestionSchema } from "@/schema/authSchema";
 import forumService from "@/services/ForumService";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import RepliesCardSkeleton, {
@@ -74,8 +73,6 @@ type Subject = {
   id: number;
   name: string;
 };
-
-const ITEMS_PER_PAGE = 10;
 
 export default function StudentDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -260,8 +257,6 @@ export default function StudentDashboard() {
     fetchSubjects();
   }, []);
 
-  const { completedMockQuizzes } = useMockCompletedQuizzes();
-
   const [pinnedQuestions, setPinnedQuestions] = useState<
     { id: number; text: string }[]
   >([]);
@@ -440,7 +435,7 @@ export default function StudentDashboard() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-4 bg-gray-100 p-4 sm:p-6 rounded-xl shadow-sm"
+            className="space-y-3"
           >
             <AnimatePresence>
               {errorState.hasError && errorState.type === "submit" && (
@@ -454,14 +449,16 @@ export default function StudentDashboard() {
             />
             <div className="flex justify-end gap-2">
               <Button
+                variant="green"
+                size="sm"
                 onClick={() => router.push("/student/pins?tab=my")}
-                className="bg-amber-600 hover:bg-amber-700 text-white"
               >
                 My Pins
               </Button>
               <Button
+                variant="destructive"
+                size="sm"
                 onClick={() => router.push("/student/pins?tab=all")}
-                className="bg-red-600 hover:bg-red-700 text-white"
               >
                 All Pins
               </Button>

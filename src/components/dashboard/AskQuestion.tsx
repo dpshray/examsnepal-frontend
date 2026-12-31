@@ -104,25 +104,31 @@ export default function AskQuestion({ submitting, onSubmit }: Props) {
 
   return (
     <>
-      <div className="rounded-xl border border-gray-200 bg-white p-2">
-        <h3 className="px-3 py-2 text-lg font-semibold font-poppins text-black">
+      <div>
+        <h3 className="mb-3 text-lg sm:text-xl font-semibold font-poppins text-black">
           Create a post
         </h3>
-        {CHOICES.map(({ step: next, Icon, title, subtitle }) => (
-          <button
-            key={next}
-            type="button"
-            onClick={() => setStep(next)}
-            className="flex w-full items-center gap-4 rounded-lg p-3 text-left hover:bg-gray-100"
-          >
-            <Icon className="h-6 w-6 shrink-0 text-green-700" />
-            <span className="flex-1">
-              <span className="block font-semibold">{title}</span>
-              <span className="block text-sm text-gray-600">{subtitle}</span>
-            </span>
-            <ChevronRight className="h-5 w-5 text-gray-500" />
-          </button>
-        ))}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {CHOICES.map(({ step: next, Icon, title, subtitle }) => (
+            <button
+              key={next}
+              type="button"
+              onClick={() => setStep(next)}
+              className="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition hover:border-green-600 hover:shadow-md"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-700">
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="flex-1">
+                <span className="block font-semibold text-gray-900">
+                  {title}
+                </span>
+                <span className="block text-sm text-gray-500">{subtitle}</span>
+              </span>
+              <ChevronRight className="h-5 w-5 text-gray-400 group-hover:text-green-600" />
+            </button>
+          ))}
+        </div>
       </div>
 
       <Dialog
